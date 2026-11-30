@@ -15,6 +15,9 @@ namespace SportsClubMini.Web
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<ISportClubService, SportClubService>();
+            builder.Services.AddScoped<ISportService, SportService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<ITrainingService, TrainingService>();
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
