@@ -1,0 +1,24 @@
+@model SportsClubMini.Data.Entities.Sport
+@{
+    ViewData["Title"] = "Добавяне на спорт";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form asp-controller="Sports" asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Име</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="Description" class="form-label">Описание</label>
+        <textarea id="Description" name="Description" class="form-control" rows="3">@Model.Description</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Добави спорт</button>
+    <a asp-action="Index" class="btn btn-secondary">Към списъка</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
