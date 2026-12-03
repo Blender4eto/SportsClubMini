@@ -1,0 +1,30 @@
+@model List<SportsClubMini.Data.Entities.SportClub>
+@{
+    ViewData["Title"] = "Спортни клубове";
+}
+
+<h1>@ViewData["Title"]</h1>
+<a asp-action="Create" class="btn btn-primary mb-3">Добави клуб</a>
+
+@if (!Model.Any())
+{
+    <p>Все още няма добавени клубове.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Име</th><th>Спортове</th><th>Населено място</th><th>Адрес</th><th>Описание</th></tr></thead>
+            <tbody>
+                @foreach (var club in Model)
+                {
+                    <tr>
+                        <td>@club.Name</td>
+                        <td>@string.Join(", ", club.Sports.Select(sport => sport.Name))</td>
+                        <td>@club.City</td><td>@club.Address</td><td>@club.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

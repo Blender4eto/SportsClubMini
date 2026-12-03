@@ -1,0 +1,39 @@
+@model SportsClubMini.Data.Entities.SportClub
+@{
+    ViewData["Title"] = "Добавяне на клуб";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form asp-controller="SportClubs" asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Име</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="Sport" class="form-label">Спорт</label>
+        <input id="Sport" name="Sport" value="@ViewData["Sport"]" class="form-control" required maxlength="100" />
+        <span class="text-danger">@Html.ValidationMessage("sport")</span>
+        <div class="form-text">Ако спортът още не съществува, ще бъде добавен заедно с клуба.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="City" class="form-label">Населено място</label>
+        <input asp-for="City" class="form-control" />
+        <span asp-validation-for="City" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="Address" class="form-label">Адрес</label>
+        <input id="Address" name="Address" value="@Model.Address" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label for="Description" class="form-label">Описание</label>
+        <textarea id="Description" name="Description" class="form-control" rows="3">@Model.Description</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Добави клуб</button>
+    <a asp-action="Index" class="btn btn-secondary">Към списъка</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
