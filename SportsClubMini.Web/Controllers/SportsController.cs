@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using SportsClubMini.Data.Entities;
 using SportsClubMini.Services.Contracts;
+using SportsClubMini.Web.Models.Sports;
 
 namespace SportsClubMini.Web.Controllers
 {
@@ -16,7 +17,12 @@ namespace SportsClubMini.Web.Controllers
 
         public async Task<IActionResult> Index()
         {
-            return View(await _sportService.GetAll());
+            var model = new SportsIndexViewModel
+            {
+                Sports = await _sportService.GetAll()
+            };
+
+            return View(model);
         }
 
         [HttpGet]
