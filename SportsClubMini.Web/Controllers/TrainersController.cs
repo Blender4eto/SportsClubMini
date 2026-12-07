@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SportsClubMini.Data.Entities;
 using SportsClubMini.Services.Contracts;
+using SportsClubMini.Services.DTOs.SportClubs;
+using SportsClubMini.Services.DTOs.Sports;
+using SportsClubMini.Web.Models.Trainers;
 
 namespace SportsClubMini.Web.Controllers
 {
@@ -21,7 +24,12 @@ namespace SportsClubMini.Web.Controllers
 
         public async Task<IActionResult> Index()
         {
-            return View(await _trainerService.GetAll());
+            var model = new TrainersIndexViewModel
+            {
+                Trainers = await _trainerService.GetAll()
+            };
+
+            return View(model);
         }
 
         [HttpGet]
@@ -89,8 +97,8 @@ namespace SportsClubMini.Web.Controllers
 
         private async Task LoadOptions(Guid? clubId = null, Guid? sportId = null)
         {
-            ViewData["Clubs"] = new SelectList(await _sportClubService.GetAll(), nameof(SportClub.ClubId), nameof(SportClub.Name), clubId);
-            ViewData["Sports"] = new SelectList(await _sportService.GetAll(), nameof(Sport.SportId), nameof(Sport.Name), sportId);
+            ViewData["Clubs"] = new SelectList(await _sportClubService.GetAll(), nameof(SportClubsIndexDto.ClubId), nameof(SportClubsIndexDto.Name), clubId);
+            ViewData["Sports"] = new SelectList(await _sportService.GetAll(), nameof(SportsIndexDto.SportId), nameof(SportsIndexDto.Name), sportId);
         }
     }
 }

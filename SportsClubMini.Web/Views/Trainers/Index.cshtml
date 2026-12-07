@@ -1,4 +1,4 @@
-@model List<SportsClubMini.Data.Entities.Trainer>
+@model TrainersIndexViewModel
 @{
     ViewData["Title"] = "Треньори";
 }
@@ -6,7 +6,7 @@
 <h1>@ViewData["Title"]</h1>
 <a asp-action="Create" class="btn btn-primary mb-3">Добави треньор</a>
 
-@if (!Model.Any())
+@if (!Model.Trainers.Any())
 {
     <p>Все още няма добавени треньори.</p>
 }
@@ -14,12 +14,13 @@ else
 {
     <div class="table-responsive">
         <table class="table table-striped">
-            <thead><tr><th>Име</th><th>Клуб</th><th>Спорт</th><th>Телефон</th><th>Имейл</th></tr></thead>
+            <thead><tr><th>Идентификатор</th><th>Име</th><th>Клуб</th><th>Спорт</th><th>Телефон</th><th>Имейл</th></tr></thead>
             <tbody>
-                @foreach (var trainer in Model)
+                @foreach (var trainer in Model.Trainers)
                 {
                     <tr>
-                        <td>@trainer.Name</td><td>@trainer.Club.Name</td><td>@trainer.Sport.Name</td>
+                        <td><code>@trainer.TrainerId</code></td><td>@trainer.Name</td>
+                        <td>@trainer.ClubName</td><td>@trainer.SportName</td>
                         <td>@trainer.Phone</td><td>@trainer.Email</td>
                     </tr>
                 }
