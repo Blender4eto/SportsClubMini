@@ -1,4 +1,4 @@
-@model List<SportsClubMini.Data.Entities.Training>
+@model TrainingsIndexViewModel
 @{
     ViewData["Title"] = "Тренировки";
 }
@@ -6,7 +6,7 @@
 <h1>@ViewData["Title"]</h1>
 <a asp-action="Create" class="btn btn-primary mb-3">Добави тренировка</a>
 
-@if (!Model.Any())
+@if (!Model.Trainings.Any())
 {
     <p>Все още няма добавени тренировки.</p>
 }
@@ -15,15 +15,15 @@ else
     <div class="table-responsive">
         <table class="table table-striped">
             <thead>
-                <tr><th>Заглавие</th><th>Дата и час</th><th>Минути</th><th>Макс. участници</th><th>Треньор</th><th>Клуб</th><th>Спорт</th></tr>
+                <tr><th>Идентификатор</th><th>Заглавие</th><th>Дата и час</th><th>Минути</th><th>Макс. участници</th><th>Треньор</th><th>Клуб</th><th>Спорт</th></tr>
             </thead>
             <tbody>
-                @foreach (var training in Model)
+                @foreach (var training in Model.Trainings)
                 {
                     <tr>
-                        <td>@training.Title</td><td>@training.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td><code>@training.TrainingId</code></td><td>@training.Title</td><td>@training.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
                         <td>@training.DurationMinutes</td><td>@training.MaxParticipants</td>
-                        <td>@training.Trainer.Name</td><td>@training.Trainer.Club.Name</td><td>@training.Trainer.Sport.Name</td>
+                        <td>@training.TrainerName</td><td>@training.ClubName</td><td>@training.SportName</td>
                     </tr>
                 }
             </tbody>

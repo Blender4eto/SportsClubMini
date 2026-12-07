@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SportsClubMini.Data;
 using SportsClubMini.Data.Entities;
 using SportsClubMini.Services.Contracts;
+using SportsClubMini.Services.DTOs.Trainings;
 
 namespace SportsClubMini.Services
 {
@@ -51,14 +52,21 @@ namespace SportsClubMini.Services
             await _db.SaveChangesAsync();
         }
 
-        public Task<List<Training>> GetAll()
+        public Task<List<TrainingsIndexDto>> GetAll()
         {
             return _db.Trainings
-                .Include(training => training.Trainer)
-                    .ThenInclude(trainer => trainer.Club)
-                .Include(training => training.Trainer)
-                    .ThenInclude(trainer => trainer.Sport)
                 .OrderBy(training => training.StartTime)
+                .Select(training => new TrainingsIndexDto
+                {
+                    TrainingId = training.TrainingId,
+                    Title = training.Title,
+                    StartTime = training.StartTime,
+                    DurationMinutes = training.DurationMinutes,
+                    MaxParticipants = training.MaxParticipants,
+                    TrainerName = training.Trainer.Name,
+                    ClubName = training.Trainer.Club.Name,
+                    SportName = training.Trainer.Sport.Name
+                })
                 .ToListAsync();
         }
     }
