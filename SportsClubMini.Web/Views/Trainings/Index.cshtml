@@ -15,15 +15,24 @@ else
     <div class="table-responsive">
         <table class="table table-striped">
             <thead>
-                <tr><th>Идентификатор</th><th>Заглавие</th><th>Дата и час</th><th>Минути</th><th>Макс. участници</th><th>Треньор</th><th>Клуб</th><th>Спорт</th></tr>
+                <tr><th>Идентификатор</th><th>Заглавие</th><th>Дата и час</th><th>Минути</th><th>Макс. участници</th><th>Треньор</th><th>Клуб</th><th>Спорт</th><th>Действия</th></tr>
             </thead>
             <tbody>
                 @foreach (var training in Model.Trainings)
                 {
                     <tr>
-                        <td><code>@training.TrainingId</code></td><td>@training.Title</td><td>@training.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
-                        <td>@training.DurationMinutes</td><td>@training.MaxParticipants</td>
-                        <td>@training.TrainerName</td><td>@training.ClubName</td><td>@training.SportName</td>
+                        <td><code>@training.TrainingId</code></td>
+                        <td>@training.Title</td>
+                        <td>@training.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@training.DurationMinutes</td>
+                        <td>@training.MaxParticipants</td>
+                        <td>@training.TrainerName</td>
+                        <td>@training.ClubName</td>
+                        <td>@training.SportName</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@training.TrainingId" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@training.TrainingId" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
                     </tr>
                 }
             </tbody>

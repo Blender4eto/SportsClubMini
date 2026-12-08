@@ -6,6 +6,12 @@ namespace SportsClubMini.Services.Contracts
     {
         Task<List<TrainingsIndexDto>> GetAll();
 
-        Task Create(string title, DateTime startTime, int durationMinutes, int maxParticipants, Guid trainerId);
+        Task CreateAsync(TrainingCreateDto dto);
+
+        Task<TrainingEditDto?> GetByIdAsync(Guid id);
+
+        Task<bool> UpdateAsync(Guid id, TrainingEditDto dto);
+
+        Task<bool> DeleteAsync(Guid id);
     }
 }

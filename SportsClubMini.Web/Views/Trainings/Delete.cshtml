@@ -1,0 +1,13 @@
+@model TrainingEditViewModel
+@{
+    ViewData["Title"] = "Изтриване на тренировка";
+}
+
+<h1>@ViewData["Title"]</h1>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<p>Сигурни ли сте, че искате да изтриете тренировката <strong>@Model.Title</strong>?</p>
+<p>Идентификатор: <code>@Model.TrainingId</code></p>
+<form asp-controller="Trainings" asp-action="Delete" asp-route-id="@Model.TrainingId" method="post">
+    <button type="submit" class="btn btn-danger">Потвърди изтриването</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>

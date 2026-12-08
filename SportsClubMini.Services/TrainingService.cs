@@ -15,41 +15,87 @@ namespace SportsClubMini.Services
             _db = context;
         }
 
-        public async Task Create(string title, DateTime startTime, int durationMinutes, int maxParticipants, Guid trainerId)
+        public async Task CreateAsync(TrainingCreateDto dto)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(title);
+            ArgumentException.ThrowIfNullOrWhiteSpace(dto.Title);
 
-            if (durationMinutes <= 0)
+            if (dto.DurationMinutes <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(durationMinutes), "Продължителността трябва да е положителна.");
+                throw new ArgumentOutOfRangeException(nameof(dto.DurationMinutes), "Продължителността трябва да е положителна.");
             }
 
-            if (maxParticipants <= 0)
+            if (dto.MaxParticipants <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(maxParticipants), "Броят участници трябва да е положителен.");
+                throw new ArgumentOutOfRangeException(nameof(dto.MaxParticipants), "Броят участници трябва да е положителен.");
             }
 
             var trainer = await _db.Trainers
-                .FirstOrDefaultAsync(trainer => trainer.TrainerId == trainerId);
+                .FirstOrDefaultAsync(trainer => trainer.TrainerId == dto.TrainerId);
 
             if (trainer is null)
             {
-                throw new ArgumentException("Треньорът не съществува.", nameof(trainerId));
+                throw new ArgumentException("Треньорът не съществува.", nameof(dto.TrainerId));
             }
 
             var training = new Training
             {
                 TrainingId = Guid.NewGuid(),
-                Title = title.Trim(),
-                StartTime = startTime,
-                DurationMinutes = durationMinutes,
-                MaxParticipants = maxParticipants,
-                TrainerId = trainerId,
+                Title = dto.Title.Trim(),
+                StartTime = dto.StartTime,
+                DurationMinutes = dto.DurationMinutes,
+                MaxParticipants = dto.MaxParticipants,
+                TrainerId = dto.TrainerId,
                 Trainer = trainer
             };
 
             _db.Trainings.Add(training);
             await _db.SaveChangesAsync();
+        }
+
+        public Task<TrainingEditDto?> GetByIdAsync(Guid id)
+        {
+            return _db.Trainings
+                .Where(training => training.TrainingId == id)
+                .Select(training => new TrainingEditDto
+                {
+                    Title = training.Title,
+                    StartTime = training.StartTime,
+                    DurationMinutes = training.DurationMinutes,
+                    MaxParticipants = training.MaxParticipants,
+                    TrainerId = training.TrainerId
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<bool> UpdateAsync(Guid id, TrainingEditDto dto)
+        {
+            var training = await _db.Trainings.FirstOrDefaultAsync(training => training.TrainingId == id);
+            if (training is null || dto.DurationMinutes <= 0 || dto.MaxParticipants <= 0
+                || !await _db.Trainers.AnyAsync(trainer => trainer.TrainerId == dto.TrainerId))
+            {
+                return false;
+            }
+
+            training.Title = dto.Title.Trim();
+            training.StartTime = dto.StartTime;
+            training.DurationMinutes = dto.DurationMinutes;
+            training.MaxParticipants = dto.MaxParticipants;
+            training.TrainerId = dto.TrainerId;
+            await _db.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteAsync(Guid id)
+        {
+            var training = await _db.Trainings.FirstOrDefaultAsync(training => training.TrainingId == id);
+            if (training is null)
+            {
+                return false;
+            }
+
+            _db.Trainings.Remove(training);
+            await _db.SaveChangesAsync();
+            return true;
         }
 
         public Task<List<TrainingsIndexDto>> GetAll()

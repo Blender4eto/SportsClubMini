@@ -1,31 +1,30 @@
-using System.ComponentModel.DataAnnotations;
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SportsClubMini.Data.Entities;
 using SportsClubMini.Services.Contracts;
-using SportsClubMini.Services.DTOs.Trainers;
+using SportsClubMini.Services.DTOs.Trainings;
 using SportsClubMini.Web.Models.Trainings;
+using SportsClubMini.Services.DTOs.Trainers;
 
 namespace SportsClubMini.Web.Controllers
 {
     public class TrainingsController : Controller
     {
-        private readonly ITrainingService _trainingService;
+        private readonly ITrainingService _service;
+        private readonly IMapper _mapper;
         private readonly ITrainerService _trainerService;
 
-        public TrainingsController(ITrainingService trainingService, ITrainerService trainerService)
+        public TrainingsController(ITrainingService service, IMapper mapper, ITrainerService trainerService)
         {
-            _trainingService = trainingService;
+            _service = service;
+            _mapper = mapper;
             _trainerService = trainerService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var model = new TrainingsIndexViewModel
-            {
-                Trainings = await _trainingService.GetAll()
-            };
-
+            var model = new TrainingsIndexViewModel { Trainings = await _service.GetAll() };
             return View(model);
         }
 
@@ -33,47 +32,101 @@ namespace SportsClubMini.Web.Controllers
         public async Task<IActionResult> Create()
         {
             await LoadTrainers();
-            return View(new Training { StartTime = DateTime.Now, DurationMinutes = 60, MaxParticipants = 10 });
+            return View(new TrainingCreateViewModel { StartTime = DateTime.Now, DurationMinutes = 60, MaxParticipants = 10 });
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Required(ErrorMessage = "Въведете заглавие."), MaxLength(150)] string title,
-            [Required(ErrorMessage = "Въведете дата и час.")] DateTime? startTime,
-            [Range(1, int.MaxValue, ErrorMessage = "Продължителността трябва да е положителна.")] int durationMinutes,
-            [Range(1, int.MaxValue, ErrorMessage = "Броят участници трябва да е положителен.")] int maxParticipants,
-            Guid trainerId)
+        public async Task<IActionResult> Create(TrainingCreateViewModel model)
         {
-            var training = new Training
+            if (ModelState.IsValid)
             {
-                Title = title,
-                StartTime = startTime ?? default,
-                DurationMinutes = durationMinutes,
-                MaxParticipants = maxParticipants,
-                TrainerId = trainerId
-            };
+                var dto = _mapper.Map<TrainingCreateDto>(model);
+                try
+                {
+                    await _service.CreateAsync(dto);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ArgumentException exception) when (exception.ParamName == nameof(model.TrainerId))
+                {
+                    ModelState.AddModelError(nameof(model.TrainerId), "Изберете съществуващ треньор.");
+                }
+            }
 
-            if (trainerId == Guid.Empty)
+            await LoadTrainers(model.TrainerId);
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto is null)
             {
-                ModelState.AddModelError(nameof(Training.TrainerId), "Изберете треньор.");
+                return NotFound();
+            }
+
+            var model = _mapper.Map<TrainingEditViewModel>(dto);
+            model.TrainingId = id;
+            await LoadTrainers(model.TrainerId);
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(Guid id, TrainingEditViewModel model)
+        {
+            if (id != model.TrainingId)
+            {
+                return BadRequest();
             }
 
             if (ModelState.IsValid)
             {
-                try
+                var dto = _mapper.Map<TrainingEditDto>(model);
+                if (await _service.UpdateAsync(id, dto))
                 {
-                    await _trainingService.Create(title, startTime!.Value, durationMinutes, maxParticipants, trainerId);
                     return RedirectToAction(nameof(Index));
                 }
-                catch (ArgumentException exception) when (exception.ParamName == "trainerId")
-                {
-                    ModelState.AddModelError(nameof(Training.TrainerId), "Треньорът не съществува. Изберете друг треньор.");
-                }
+
+                ModelState.AddModelError(string.Empty, "Тренировката или избраният треньор вече не съществува.");
             }
 
-            await LoadTrainers(trainerId);
-            return View(training);
+            await LoadTrainers(model.TrainerId);
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto is null)
+            {
+                return NotFound();
+            }
+
+            var model = _mapper.Map<TrainingEditViewModel>(dto);
+            model.TrainingId = id;
+            return View(model);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto is null)
+            {
+                return NotFound();
+            }
+
+            if (await _service.DeleteAsync(id))
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var model = _mapper.Map<TrainingEditViewModel>(dto);
+            model.TrainingId = id;
+            ModelState.AddModelError(string.Empty, "Тренировката вече не съществува и не може да бъде изтрита.");
+            return View("Delete", model);
         }
 
         private async Task LoadTrainers(Guid? trainerId = null)
