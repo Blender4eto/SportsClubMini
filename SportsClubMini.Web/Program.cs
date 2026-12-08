@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 using SportsClubMini.Data;
 using SportsClubMini.Services;
 using SportsClubMini.Services.Contracts;
@@ -20,7 +21,11 @@ namespace SportsClubMini.Web
             builder.Services.AddScoped<ITrainingService, TrainingService>();
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
+            builder.Services.AddAutoMapper(configuration => { }, typeof(Program));
 
             var app = builder.Build();
 
