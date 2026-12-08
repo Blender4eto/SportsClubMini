@@ -14,13 +14,21 @@ else
 {
     <div class="table-responsive">
         <table class="table table-striped">
-            <thead><tr><th>Идентификатор</th><th>Име</th><th>Описание</th><th>Брой клубове</th></tr></thead>
+            <thead>
+                <tr><th>Идентификатор</th><th>Име</th><th>Описание</th><th>Брой клубове</th><th>Действия</th></tr>
+            </thead>
             <tbody>
                 @foreach (var sport in Model.Sports)
                 {
                     <tr>
-                        <td><code>@sport.SportId</code></td><td>@sport.Name</td>
-                        <td>@sport.Description</td><td>@sport.ClubsCount</td>
+                        <td><code>@sport.SportId</code></td>
+                        <td>@sport.Name</td>
+                        <td>@sport.Description</td>
+                        <td>@sport.ClubsCount</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@sport.SportId" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@sport.SportId" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
                     </tr>
                 }
             </tbody>
