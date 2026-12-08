@@ -1,4 +1,4 @@
-@model SportsClubMini.Data.Entities.SportClub
+@model SportClubCreateViewModel
 @{
     ViewData["Title"] = "Добавяне на клуб";
 }
@@ -7,30 +7,32 @@
 <form asp-controller="SportClubs" asp-action="Create" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
-        <label asp-for="Name" class="form-label">Име</label>
+        <label asp-for="Name" class="form-label"></label>
         <input asp-for="Name" class="form-control" />
         <span asp-validation-for="Name" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label for="Sport" class="form-label">Спорт</label>
-        <input id="Sport" name="Sport" value="@ViewData["Sport"]" class="form-control" required maxlength="100" />
-        <span class="text-danger">@Html.ValidationMessage("sport")</span>
+        <label asp-for="Sport" class="form-label"></label>
+        <input asp-for="Sport" class="form-control" />
+        <span asp-validation-for="Sport" class="text-danger"></span>
         <div class="form-text">Ако спортът още не съществува, ще бъде добавен заедно с клуба.</div>
     </div>
     <div class="mb-3">
-        <label asp-for="City" class="form-label">Населено място</label>
+        <label asp-for="City" class="form-label"></label>
         <input asp-for="City" class="form-control" />
         <span asp-validation-for="City" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label for="Address" class="form-label">Адрес</label>
-        <input id="Address" name="Address" value="@Model.Address" class="form-control" />
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+        <span asp-validation-for="Address" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label for="Description" class="form-label">Описание</label>
-        <textarea id="Description" name="Description" class="form-control" rows="3">@Model.Description</textarea>
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Добави клуб</button>
+    <button type="submit" class="btn btn-primary">Добави</button>
     <a asp-action="Index" class="btn btn-secondary">Към списъка</a>
 </form>
 

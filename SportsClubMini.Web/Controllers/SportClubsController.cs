@@ -1,62 +1,128 @@
-using System.ComponentModel.DataAnnotations;
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using SportsClubMini.Data.Entities;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SportsClubMini.Services.Contracts;
+using SportsClubMini.Services.DTOs.SportClubs;
 using SportsClubMini.Web.Models.SportClubs;
+using SportsClubMini.Services.DTOs.Sports;
 
 namespace SportsClubMini.Web.Controllers
 {
     public class SportClubsController : Controller
     {
-        private readonly ISportClubService _sportClubService;
+        private readonly ISportClubService _service;
+        private readonly IMapper _mapper;
+        private readonly ISportService _sportService;
 
-        public SportClubsController(ISportClubService sportClubService)
+        public SportClubsController(ISportClubService service, IMapper mapper, ISportService sportService)
         {
-            _sportClubService = sportClubService;
+            _service = service;
+            _mapper = mapper;
+            _sportService = sportService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var model = new SportClubsIndexViewModel
-            {
-                Clubs = await _sportClubService.GetAll()
-            };
-
+            var model = new SportClubsIndexViewModel { Clubs = await _service.GetAll() };
             return View(model);
         }
 
         [HttpGet]
         public IActionResult Create()
         {
-            return View(new SportClub());
+            return View(new SportClubCreateViewModel());
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Required(ErrorMessage = "Въведете име на клуба."), MaxLength(100)] string name,
-            [Required(ErrorMessage = "Въведете спорт."), MaxLength(100)] string sport,
-            [Required(ErrorMessage = "Въведете населено място."), MaxLength(100)] string city,
-            string? address,
-            string? description)
+        public async Task<IActionResult> Create(SportClubCreateViewModel model)
         {
-            var club = new SportClub
-            {
-                Name = name,
-                City = city,
-                Address = address ?? string.Empty,
-                Description = description ?? string.Empty
-            };
-
-            ViewData["Sport"] = sport;
-
             if (!ModelState.IsValid)
             {
-                return View(club);
+                return View(model);
             }
 
-            await _sportClubService.Create(name.Trim(), sport.Trim(), city.Trim(), club.Address, club.Description);
+            var dto = _mapper.Map<SportClubCreateDto>(model);
+            await _service.CreateAsync(dto);
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(Guid id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto is null)
+            {
+                return NotFound();
+            }
+
+            var model = _mapper.Map<SportClubEditViewModel>(dto);
+            model.ClubId = id;
+            await LoadSports(model.SportIds);
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(Guid id, SportClubEditViewModel model)
+        {
+            if (id != model.ClubId)
+            {
+                return BadRequest();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var dto = _mapper.Map<SportClubEditDto>(model);
+                if (await _service.UpdateAsync(id, dto))
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError(string.Empty, "Проверете избраните спортове. Не може да премахнете спорт, по който клубът има треньор.");
+            }
+
+            await LoadSports(model.SportIds);
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto is null)
+            {
+                return NotFound();
+            }
+
+            var model = _mapper.Map<SportClubEditViewModel>(dto);
+            model.ClubId = id;
+            return View(model);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(Guid id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto is null)
+            {
+                return NotFound();
+            }
+
+            if (await _service.DeleteAsync(id))
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var model = _mapper.Map<SportClubEditViewModel>(dto);
+            model.ClubId = id;
+            ModelState.AddModelError(string.Empty, "Клубът има треньори и не може да бъде изтрит.");
+            return View("Delete", model);
+        }
+
+        private async Task LoadSports(List<Guid> sportIds)
+        {
+            ViewData["Sports"] = new MultiSelectList(await _sportService.GetAll(), nameof(SportsIndexDto.SportId), nameof(SportsIndexDto.Name), sportIds);
         }
     }
 }

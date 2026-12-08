@@ -1,0 +1,43 @@
+@model SportClubEditViewModel
+@{
+    ViewData["Title"] = "Редактиране на клуб";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form asp-controller="SportClubs" asp-action="Edit" asp-route-id="@Model.ClubId" method="post">
+    <input type="hidden" asp-for="ClubId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" />
+        <span asp-validation-for="City" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SportIds" class="form-label"></label>
+        <select asp-for="SportIds" asp-items="ViewBag.Sports" class="form-select" multiple size="6">
+        </select>
+        <span asp-validation-for="SportIds" class="text-danger"></span>
+        <div class="form-text">Може да изберете повече от един спорт.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Запази промените</button>
+    <a asp-action="Index" class="btn btn-secondary">Към списъка</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
