@@ -1,0 +1,46 @@
+@model TrainerEditViewModel
+@{
+    ViewData["Title"] = "Редактиране на треньор";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form asp-controller="Trainers" asp-action="Edit" asp-route-id="@Model.TrainerId" method="post">
+    <input type="hidden" asp-for="TrainerId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" type="tel" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ClubId" class="form-label"></label>
+        <select asp-for="ClubId" asp-items="ViewBag.Clubs" class="form-select">
+            <option value="">Изберете клуб</option>
+        </select>
+        <span asp-validation-for="ClubId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SportId" class="form-label"></label>
+        <select asp-for="SportId" asp-items="ViewBag.Sports" class="form-select">
+            <option value="">Изберете спорт</option>
+        </select>
+        <span asp-validation-for="SportId" class="text-danger"></span>
+        <div class="form-text">Изберете спорт, който се предлага от клуба.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Запази промените</button>
+    <a asp-action="Index" class="btn btn-secondary">Към списъка</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

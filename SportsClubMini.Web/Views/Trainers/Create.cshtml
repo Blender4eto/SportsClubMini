@@ -1,43 +1,42 @@
-@model SportsClubMini.Data.Entities.Trainer
+@model TrainerCreateViewModel
 @{
     ViewData["Title"] = "Добавяне на треньор";
 }
 
 <h1>@ViewData["Title"]</h1>
-<p>Преди да добавите треньор, трябва да има клуб с предлаган спорт.</p>
 <form asp-controller="Trainers" asp-action="Create" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
-        <label asp-for="Name" class="form-label">Име</label>
+        <label asp-for="Name" class="form-label"></label>
         <input asp-for="Name" class="form-control" />
         <span asp-validation-for="Name" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label for="Phone" class="form-label">Телефон</label>
-        <input id="Phone" name="Phone" type="tel" value="@Model.Phone" class="form-control" />
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" type="tel" class="form-control" />
         <span asp-validation-for="Phone" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label for="Email" class="form-label">Имейл</label>
-        <input id="Email" name="Email" type="email" value="@Model.Email" class="form-control" />
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" />
         <span asp-validation-for="Email" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="ClubId" class="form-label">Клуб</label>
-        <select asp-for="ClubId" asp-items="ViewBag.Clubs" class="form-select" required>
+        <label asp-for="ClubId" class="form-label"></label>
+        <select asp-for="ClubId" asp-items="ViewBag.Clubs" class="form-select">
             <option value="">Изберете клуб</option>
         </select>
         <span asp-validation-for="ClubId" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="SportId" class="form-label">Спорт</label>
-        <select asp-for="SportId" asp-items="ViewBag.Sports" class="form-select" required>
+        <label asp-for="SportId" class="form-label"></label>
+        <select asp-for="SportId" asp-items="ViewBag.Sports" class="form-select">
             <option value="">Изберете спорт</option>
         </select>
         <span asp-validation-for="SportId" class="text-danger"></span>
         <div class="form-text">Изберете спорт, който се предлага от клуба.</div>
     </div>
-    <button type="submit" class="btn btn-primary">Добави треньор</button>
+    <button type="submit" class="btn btn-primary">Добави</button>
     <a asp-action="Index" class="btn btn-secondary">Към списъка</a>
 </form>
 
