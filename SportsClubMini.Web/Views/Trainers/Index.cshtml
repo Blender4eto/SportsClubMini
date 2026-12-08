@@ -4,7 +4,12 @@
 }
 
 <h1>@ViewData["Title"]</h1>
-<a asp-action="Create" class="btn btn-primary mb-3">Добави треньор</a>
+<a asp-controller="Trainers" asp-action="Create" class="btn btn-primary">Добави треньор</a>
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger mt-3" role="alert">@errorMessage</div>
+}
 
 @if (!Model.Trainers.Any())
 {
@@ -12,28 +17,53 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Идентификатор</th><th>Име</th><th>Клуб</th><th>Спорт</th><th>Телефон</th><th>Имейл</th><th>Действия</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var trainer in Model.Trainers)
-                {
-                    <tr>
-                        <td><code>@trainer.TrainerId</code></td>
-                        <td>@trainer.Name</td>
-                        <td>@trainer.ClubName</td>
-                        <td>@trainer.SportName</td>
-                        <td>@trainer.Phone</td>
-                        <td>@trainer.Email</td>
-                        <td class="text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@trainer.TrainerId" class="btn btn-sm btn-outline-primary">Edit</a>
-                            <a asp-action="Delete" asp-route-id="@trainer.TrainerId" class="btn btn-sm btn-outline-danger">Delete</a>
-                        </td>
-                    </tr>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Име</th>
+                <th>Клуб</th>
+                <th>Спорт</th>
+                <th>Телефон</th>
+                <th>Имейл</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var trainer in Model.Trainers)
+            {
+                <tr>
+                    <td>@trainer.Name</td>
+                    <td>@trainer.ClubName</td>
+                    <td>@trainer.SportName</td>
+                    <td>@trainer.Phone</td>
+                    <td>@trainer.Email</td>
+                    <td class="text-nowrap">
+                        <a asp-controller="Trainers" asp-action="Edit" asp-route-id="@trainer.TrainerId"
+                           class="btn btn-sm btn-outline-primary" title="Редактирай" aria-label="Редактирай">
+                            <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                        </a>
+                        <form asp-controller="Trainers" asp-action="Delete" asp-route-id="@trainer.TrainerId"
+                              method="post" class="d-inline del">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Изтрий" aria-label="Изтрий">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/fe08fc085d.js" crossorigin="anonymous"></script>
+    <script>
+        document.querySelectorAll('.del').forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!confirm('Сигурни ли сте, че искате да изтриете треньор?')) {
+                    event.preventDefault();
                 }
-            </tbody>
-        </table>
-    </div>
+            });
+        });
+    </script>
 }

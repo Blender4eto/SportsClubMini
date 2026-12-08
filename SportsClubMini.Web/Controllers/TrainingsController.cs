@@ -94,39 +94,20 @@ namespace SportsClubMini.Web.Controllers
             return View(model);
         }
 
-        [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> Delete(Guid id)
         {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto is null)
+            if (await _service.GetByIdAsync(id) is null)
             {
                 return NotFound();
             }
 
-            var model = _mapper.Map<TrainingEditViewModel>(dto);
-            model.TrainingId = id;
-            return View(model);
-        }
-
-        [HttpPost]
-        [ActionName("Delete")]
-        public async Task<IActionResult> DeleteConfirmed(Guid id)
-        {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto is null)
+            if (!await _service.DeleteAsync(id))
             {
-                return NotFound();
+                TempData["ErrorMessage"] = "Тренировката вече не съществува и не може да бъде изтрита.";
             }
 
-            if (await _service.DeleteAsync(id))
-            {
-                return RedirectToAction(nameof(Index));
-            }
-
-            var model = _mapper.Map<TrainingEditViewModel>(dto);
-            model.TrainingId = id;
-            ModelState.AddModelError(string.Empty, "Тренировката вече не съществува и не може да бъде изтрита.");
-            return View("Delete", model);
+            return RedirectToAction(nameof(Index));
         }
 
         private async Task LoadTrainers(Guid? trainerId = null)

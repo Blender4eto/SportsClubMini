@@ -4,7 +4,12 @@
 }
 
 <h1>@ViewData["Title"]</h1>
-<a asp-action="Create" class="btn btn-primary mb-3">Добави спорт</a>
+<a asp-controller="Sports" asp-action="Create" class="btn btn-primary">Добави спорт</a>
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger mt-3" role="alert">@errorMessage</div>
+}
 
 @if (!Model.Sports.Any())
 {
@@ -12,26 +17,49 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Идентификатор</th><th>Име</th><th>Описание</th><th>Брой клубове</th><th>Действия</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var sport in Model.Sports)
-                {
-                    <tr>
-                        <td><code>@sport.SportId</code></td>
-                        <td>@sport.Name</td>
-                        <td>@sport.Description</td>
-                        <td>@sport.ClubsCount</td>
-                        <td class="text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@sport.SportId" class="btn btn-sm btn-outline-primary">Edit</a>
-                            <a asp-action="Delete" asp-route-id="@sport.SportId" class="btn btn-sm btn-outline-danger">Delete</a>
-                        </td>
-                    </tr>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Име</th>
+                <th>Описание</th>
+                <th>Брой клубове</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sport in Model.Sports)
+            {
+                <tr>
+                    <td>@sport.Name</td>
+                    <td>@sport.Description</td>
+                    <td>@sport.ClubsCount</td>
+                    <td class="text-nowrap">
+                        <a asp-controller="Sports" asp-action="Edit" asp-route-id="@sport.SportId"
+                           class="btn btn-sm btn-outline-primary" title="Редактирай" aria-label="Редактирай">
+                            <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                        </a>
+                        <form asp-controller="Sports" asp-action="Delete" asp-route-id="@sport.SportId"
+                              method="post" class="d-inline del">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Изтрий" aria-label="Изтрий">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/fe08fc085d.js" crossorigin="anonymous"></script>
+    <script>
+        document.querySelectorAll('.del').forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!confirm('Сигурни ли сте, че искате да изтриете спорт?')) {
+                    event.preventDefault();
                 }
-            </tbody>
-        </table>
-    </div>
+            });
+        });
+    </script>
 }

@@ -101,39 +101,20 @@ namespace SportsClubMini.Web.Controllers
             return View(model);
         }
 
-        [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> Delete(Guid id)
         {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto is null)
+            if (await _service.GetByIdAsync(id) is null)
             {
                 return NotFound();
             }
 
-            var model = _mapper.Map<SportEditViewModel>(dto);
-            model.SportId = id;
-            return View(model);
-        }
-
-        [HttpPost]
-        [ActionName("Delete")]
-        public async Task<IActionResult> DeleteConfirmed(Guid id)
-        {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto is null)
+            if (!await _service.DeleteAsync(id))
             {
-                return NotFound();
+                TempData["ErrorMessage"] = "Спортът се използва от клуб или треньор и не може да бъде изтрит.";
             }
 
-            if (await _service.DeleteAsync(id))
-            {
-                return RedirectToAction(nameof(Index));
-            }
-
-            var model = _mapper.Map<SportEditViewModel>(dto);
-            model.SportId = id;
-            ModelState.AddModelError(string.Empty, "Спортът се използва от клуб или треньор и не може да бъде изтрит.");
-            return View("Delete", model);
+            return RedirectToAction(nameof(Index));
         }
     }
 }
